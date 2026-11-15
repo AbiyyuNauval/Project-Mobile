@@ -18,6 +18,8 @@ import com.example.abiyyu_3tia.Tutorial.TutorialActivity
 import com.example.abiyyu_3tia.R
 import com.example.abiyyu_3tia.databinding.FragmentHomeBinding
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.abiyyu_3tia.DetailActivity
 
 class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
@@ -100,13 +102,33 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), BuatPertanyaanActivity::class.java))
         }
 
-        val adapter = PertanyaanAdapter(requireContext(), pertanyaanList)
-        binding.listPertanyaan.adapter = adapter
+        val adapter  = PertanyaanAdapter(pertanyaanList) { selected ->
+            bukaDetail(selected)
+        }
+
+        binding.rvPertanyaan.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvPertanyaan.adapter = adapter
     }
 
     private fun pindahTab(menuId: Int) {
         val bottomNav = requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav_view)
         bottomNav.selectedItemId = menuId
+    }
+
+    private fun bukaDetail(data: PertanyaanModel) {
+        val intent = Intent(requireContext(), DetailActivity::class.java)
+        intent.putExtra("EXTRA_USER", data.userName)
+        intent.putExtra("EXTRA_META", data.meta)
+        intent.putExtra("EXTRA_SUBJECT", data.subject)
+        intent.putExtra("EXTRA_SUBJECT_BG", data.subjectBg)
+        intent.putExtra("EXTRA_SUBJECT_COLOR", data.subjectColor)
+        intent.putExtra("EXTRA_TITLE", data.title)
+        intent.putExtra("EXTRA_DESC", data.snippet)
+        intent.putExtra("EXTRA_VOTES", data.votes)
+        intent.putExtra("EXTRA_ANSWERS", data.answers)
+        intent.putExtra("EXTRA_AVATAR", data.avatarUrl)
+        intent.putExtra("EXTRA_FOTO", data.adaFoto)
+        startActivity(intent)
     }
 
     override fun onDestroyView() {

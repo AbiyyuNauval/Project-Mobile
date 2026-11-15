@@ -266,15 +266,11 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <ListView
-        android:id="@+id/listPertanyaan"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPertanyaan"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:divider="@null"
-        android:dividerHeight="0dp"
-        android:listSelector="@android:color/transparent"
-        android:nestedScrollingEnabled="true"
         android:paddingTop="10dp"
         android:paddingBottom="16dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
