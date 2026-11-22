@@ -13,44 +13,26 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.abiyyu_3tia.BuatPertanyaanActivity
-import com.example.abiyyu_3tia.Tutorial.TutorialActivity
+import com.example.abiyyu_3tia.DetailActivity
 import com.example.abiyyu_3tia.R
+import com.example.abiyyu_3tia.Tutorial.TutorialActivity
+import com.example.abiyyu_3tia.data.AppDatabase
+import com.example.abiyyu_3tia.data.entity.PertanyaanEntity
 import com.example.abiyyu_3tia.databinding.FragmentHomeBinding
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.abiyyu_3tia.DetailActivity
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
+
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    private val pertanyaanList = listOf(
-        PertanyaanModel("rina_a", "SMA · Kelas 11 · 2 jam lalu", "Matematika", R.color.subj_math_bg, R.color.subj_math_fg,
-            "Bagaimana cara mencari turunan dari f(x) = 3x² + 2x − 5?",
-            "Sudah coba pakai rumus dasar tapi hasilnya beda dengan kunci jawaban…",
-            12, 3, "terbaik", "https://avatar.iran.liara.run/public/1", true),
-        PertanyaanModel("dimas.p", "SMP · Kelas 8 · 3 jam lalu", "Fisika", R.color.subj_physics_bg, R.color.subj_physics_fg,
-            "Kenapa dua benda dengan berat berbeda bisa jatuh bersamaan?",
-            "Di video percobaan bola besi dan bulu jatuh bareng di ruang hampa, kok bisa?",
-            5, 1, "", "https://avatar.iran.liara.run/public/2", false),
-        PertanyaanModel("nadia_k", "SMA · Kelas 10 · 5 jam lalu", "Kimia", R.color.subj_chem_bg, R.color.subj_chem_fg,
-            "Apa bedanya ikatan ion dan ikatan kovalen?",
-            "Masih bingung cara membedakannya kalau dikasih rumus senyawa.",
-            3, 0, "belum", "https://avatar.iran.liara.run/public/3", false),
-        PertanyaanModel("fajar21", "SMA · Kelas 12 · Kemarin", "B. Inggris", R.color.subj_eng_bg, R.color.subj_eng_fg,
-            "Kapan pakai present perfect dan kapan simple past?",
-            "Contoh: “I have visited Bali” vs “I visited Bali”, artinya beda?",
-            8, 2, "terbaik", "https://avatar.iran.liara.run/public/4", false),
-        PertanyaanModel("salsa.m", "SMP · Kelas 9 · Kemarin", "Biologi", R.color.subj_bio_bg, R.color.subj_bio_fg,
-            "Apa fungsi mitokondria di dalam sel?",
-            "Untuk tugas besok, butuh penjelasan singkat yang gampang dipahami.",
-            2, 0, "belum", "https://avatar.iran.liara.run/public/5", false),
-        PertanyaanModel("bima_s", "SMA · Kelas 11 · 2 hari lalu", "Sejarah", R.color.subj_history_bg, R.color.subj_history_fg,
-            "Apa penyebab utama terjadinya Perang Diponegoro?",
-            "Di buku ada beberapa penyebab, mana yang paling utama?",
-            4, 1, "", "https://avatar.iran.liara.run/public/6", false)
-    )
+    private lateinit var db: AppDatabase
+    private lateinit var adapter: PertanyaanAdapter
+    private val pertanyaanList = mutableListOf<PertanyaanEntity>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -102,12 +84,36 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), BuatPertanyaanActivity::class.java))
         }
 
-        val adapter  = PertanyaanAdapter(pertanyaanList) { selected ->
-            bukaDetail(selected)
-        }
-
+        db = AppDatabase.getInstance(requireContext())
+        adapter = PertanyaanAdapter(
+            pertanyaanList,
+            onItemClick = { selected -> bukaDetail(selected) },
+            onDelete = { selected -> deletePertanyaan(selected) }
+        )
         binding.rvPertanyaan.layoutManager = LinearLayoutManager(requireContext())
         binding.rvPertanyaan.adapter = adapter
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) fetchPertanyaan()
+    }
+
+    private fun fetchPertanyaan() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = db.pertanyaanDao().getAll()
+            pertanyaanList.clear()
+            pertanyaanList.addAll(result)
+            adapter.notifyDataSetChanged()
+            binding.layoutEmpty.visibility = if (pertanyaanList.isEmpty()) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun deletePertanyaan(pertanyaan: PertanyaanEntity) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            db.pertanyaanDao().delete(pertanyaan)
+            fetchPertanyaan()
+        }
     }
 
     private fun pindahTab(menuId: Int) {
@@ -115,24 +121,25 @@ class HomeFragment : Fragment() {
         bottomNav.selectedItemId = menuId
     }
 
-    private fun bukaDetail(data: PertanyaanModel) {
+    private fun bukaDetail(data: PertanyaanEntity) {
+        val (warnaBg, warnaTeks) = PertanyaanAdapter.warnaMapel(requireContext(), data.mapel)
         val intent = Intent(requireContext(), DetailActivity::class.java)
-        intent.putExtra("EXTRA_USER", data.userName)
-        intent.putExtra("EXTRA_META", data.meta)
-        intent.putExtra("EXTRA_SUBJECT", data.subject)
-        intent.putExtra("EXTRA_SUBJECT_BG", data.subjectBg)
-        intent.putExtra("EXTRA_SUBJECT_COLOR", data.subjectColor)
-        intent.putExtra("EXTRA_TITLE", data.title)
-        intent.putExtra("EXTRA_DESC", data.snippet)
-        intent.putExtra("EXTRA_VOTES", data.votes)
-        intent.putExtra("EXTRA_ANSWERS", data.answers)
-        intent.putExtra("EXTRA_AVATAR", data.avatarUrl)
-        intent.putExtra("EXTRA_FOTO", data.adaFoto)
+        intent.putExtra("EXTRA_USER", data.username)
+        intent.putExtra("EXTRA_META", data.jenjang)
+        intent.putExtra("EXTRA_SUBJECT", data.mapel)
+        intent.putExtra("EXTRA_SUBJECT_BG", warnaBg)
+        intent.putExtra("EXTRA_SUBJECT_COLOR", warnaTeks)
+        intent.putExtra("EXTRA_TITLE", data.judul)
+        intent.putExtra("EXTRA_DESC", data.isi)
+        intent.putExtra("EXTRA_VOTES", 0)
+        intent.putExtra("EXTRA_ANSWERS", 0)
+        intent.putExtra("EXTRA_FOTO", false)
         startActivity(intent)
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
+        binding.rvPertanyaan.adapter = null
         _binding = null
+        super.onDestroyView()
     }
 }
