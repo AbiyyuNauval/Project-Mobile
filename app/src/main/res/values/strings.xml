@@ -92,6 +92,8 @@
     <string name="hint_answer">Tulis jawabanmu…</string>
     <string name="cd_attach_photo">Lampirkan foto</string>
     <string name="cd_send_answer">Kirim jawaban</string>
+    <string name="cd_delete_answer">Hapus jawaban</string>
+    <string name="detail_answers_empty">Belum ada jawaban. Jadilah yang pertama menjawab.</string>
     <string name="sheet_attach_title">Lampirkan foto jawaban</string>
     <string name="sheet_camera">Ambil dari Kamera</string>
     <string name="sheet_gallery">Pilih dari Galeri</string>
@@ -116,6 +118,9 @@
     <string name="tips_body">•  Tulis judul yang langsung ke inti masalah.\n•  Ceritakan langkah yang sudah kamu coba.\n•  Pastikan foto soal terang dan tidak buram.</string>
     <string name="btn_submit_question">Kirim Pertanyaan</string>
     <string name="menu_save_draft">Simpan sebagai draf</string>
+    <string name="menu_my_drafts">Draf saya</string>
+    <string name="draf_empty">Belum ada draf. Simpan pertanyaan yang belum selesai lewat menu Simpan sebagai draf.</string>
+    <string name="cd_delete_draft">Hapus draf</string>
     <string name="menu_guide">Panduan bertanya</string>
     <string name="menu_clear_form">Kosongkan formulir</string>
 
@@ -187,4 +192,5 @@
     <string name="cari_section_subjects">JELAJAHI MATA PELAJARAN</string>
     <string name="cd_avatar">Foto pengguna</string>
     <string name="cd_delete_question">Hapus pertanyaan</string>
+    <string name="cd_edit_question">Edit pertanyaan</string>
 </resources>

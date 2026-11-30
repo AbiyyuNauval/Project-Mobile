@@ -9,15 +9,18 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.abiyyu_3tia.R
-import com.example.abiyyu_3tia.data.entity.PertanyaanEntity
+import com.example.abiyyu_3tia.data.model.Pertanyaan
 import com.example.abiyyu_3tia.databinding.ItemPertanyaanBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.time.OffsetDateTime
 
 class PertanyaanAdapter(
-    private val pertanyaanList: List<PertanyaanEntity>,
-    private val onItemClick: (PertanyaanEntity) -> Unit,
-    private val onDelete: (PertanyaanEntity) -> Unit
+    private val currentUsername: String,
+    private val onItemClick: (Pertanyaan) -> Unit,
+    private val onEdit: (Pertanyaan) -> Unit,
+    private val onDelete: (Pertanyaan) -> Unit
 ) : RecyclerView.Adapter<PertanyaanAdapter.PertanyaanViewHolder>() {
+
+    private val items = mutableListOf<Pertanyaan>()
 
     class PertanyaanViewHolder(val binding: ItemPertanyaanBinding) :
         RecyclerView.ViewHolder(binding.root)
@@ -30,14 +33,15 @@ class PertanyaanAdapter(
     }
 
     override fun onBindViewHolder(holder: PertanyaanViewHolder, position: Int) {
-        val data = pertanyaanList[position]
+        val data = items[position]
         val context = holder.itemView.context
         val (warnaBg, warnaTeks) = warnaMapel(context, data.mapel)
+        val milikSendiri = data.username == currentUsername
 
         with(holder.binding) {
             Glide.with(context).load(AVATAR_URL).into(imgAvatar)
             tvUser.text = data.username
-            tvMeta.text = "${data.jenjang} · ${DateUtils.getRelativeTimeSpanString(data.createdAt)}"
+            tvMeta.text = "${data.jenjang} · ${waktuRelatif(data.createdAt)}"
             tvSubject.text = data.mapel
             tvSubject.backgroundTintList = ContextCompat.getColorStateList(context, warnaBg)
             tvSubject.setTextColor(ContextCompat.getColor(context, warnaTeks))
@@ -48,20 +52,23 @@ class PertanyaanAdapter(
             tvBest.visibility = View.GONE
             tvUnanswered.visibility = View.VISIBLE
 
-            root.setOnClickListener { onItemClick(data) }
+            // Edit dan hapus hanya untuk pertanyaan milik pengguna yang login
+            btnEdit.visibility = if (milikSendiri) View.VISIBLE else View.GONE
+            btnDelete.visibility = if (milikSendiri) View.VISIBLE else View.GONE
 
-            btnDelete.setOnClickListener {
-                MaterialAlertDialogBuilder(context)
-                    .setTitle("Hapus Pertanyaan")
-                    .setMessage("Yakin ingin menghapus pertanyaan ini?")
-                    .setPositiveButton("Ya") { _, _ -> onDelete(data) }
-                    .setNegativeButton("Batal", null)
-                    .show()
-            }
+            root.setOnClickListener { onItemClick(data) }
+            btnEdit.setOnClickListener { onEdit(data) }
+            btnDelete.setOnClickListener { onDelete(data) }
         }
     }
 
-    override fun getItemCount(): Int = pertanyaanList.size
+    override fun getItemCount(): Int = items.size
+
+    fun updatePertanyaan(newList: List<Pertanyaan>) {
+        items.clear()
+        items.addAll(newList)
+        notifyDataSetChanged()
+    }
 
     companion object {
         const val AVATAR_URL = "https://avatar.iran.liara.run/public/1"
@@ -75,6 +82,16 @@ class PertanyaanAdapter(
             context.getString(R.string.subject_eng) -> R.color.subj_eng_bg to R.color.subj_eng_fg
             context.getString(R.string.subject_history) -> R.color.subj_history_bg to R.color.subj_history_fg
             else -> R.color.subj_other_bg to R.color.subj_other_fg
+        }
+
+        fun waktuRelatif(createdAt: String?): CharSequence {
+            if (createdAt == null) return ""
+            return try {
+                val millis = OffsetDateTime.parse(createdAt).toInstant().toEpochMilli()
+                DateUtils.getRelativeTimeSpanString(millis)
+            } catch (e: Exception) {
+                ""
+            }
         }
     }
 }

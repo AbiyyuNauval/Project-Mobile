@@ -10,6 +10,11 @@
         app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/action_my_drafts"
+        android:title="@string/menu_my_drafts"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_guide"
         android:title="@string/menu_guide"
         app:showAsAction="never" />

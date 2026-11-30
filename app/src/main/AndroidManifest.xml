@@ -41,6 +41,9 @@
         <activity
             android:name=".Tutorial.TutorialActivity"
             android:exported="false" />
+        <activity
+            android:name=".Draf.DrafActivity"
+            android:exported="false" />
 
         <meta-data
             android:name="preloaded_fonts"
