@@ -10,5 +10,7 @@ data class Pertanyaan(
     val judul: String,
     val isi: String,
     @SerializedName("created_at")
-    val createdAt: String? = null
+    val createdAt: String? = null,
+    @SerializedName("jawaban_terbaik_id")
+    val jawabanTerbaikId: Long? = null
 )

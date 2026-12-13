@@ -5,22 +5,28 @@ import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import com.google.android.material.button.MaterialButton
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.abiyyu_3tia.R
+import com.example.abiyyu_3tia.data.DataForum
 import com.example.abiyyu_3tia.data.model.Pertanyaan
 import com.example.abiyyu_3tia.databinding.ItemPertanyaanBinding
 import java.time.OffsetDateTime
 
 class PertanyaanAdapter(
     private val currentUsername: String,
+    private val isAdmin: Boolean,
     private val onItemClick: (Pertanyaan) -> Unit,
-    private val onEdit: (Pertanyaan) -> Unit,
-    private val onDelete: (Pertanyaan) -> Unit
+    private val onEdit: (Pertanyaan) -> Unit = {},
+    private val onDelete: (Pertanyaan) -> Unit = {},
+    private val tampilkanAksi: Boolean = true,
+    private val onVote: ((Pertanyaan) -> Unit)? = null
 ) : RecyclerView.Adapter<PertanyaanAdapter.PertanyaanViewHolder>() {
 
     private val items = mutableListOf<Pertanyaan>()
+    private var forum: DataForum? = null
 
     class PertanyaanViewHolder(val binding: ItemPertanyaanBinding) :
         RecyclerView.ViewHolder(binding.root)
@@ -47,14 +53,22 @@ class PertanyaanAdapter(
             tvSubject.setTextColor(ContextCompat.getColor(context, warnaTeks))
             tvTitle.text = data.judul
             tvSnippet.text = data.isi
-            btnVote.text = "0"
-            tvAnswers.text = "0 jawaban"
-            tvBest.visibility = View.GONE
-            tvUnanswered.visibility = View.VISIBLE
+            val jumlah = forum?.jumlahJawaban(data.id) ?: 0
+            val adaTerbaik = forum?.adaTerbaik(data) ?: false
+            tvAnswers.text = "$jumlah jawaban"
+            btnVote.text = (forum?.jumlahDukungan(data.id) ?: 0).toString()
+            gayaVote(btnVote, forum?.sudahDukung(data.id, currentUsername) ?: false)
+            if (onVote != null) {
+                btnVote.setOnClickListener { onVote.invoke(data) }
+            } else {
+                btnVote.setOnClickListener(null)
+                btnVote.isClickable = false
+            }
+            tvBest.visibility = if (adaTerbaik) View.VISIBLE else View.GONE
+            tvUnanswered.visibility = if (jumlah == 0) View.VISIBLE else View.GONE
 
-            // Edit dan hapus hanya untuk pertanyaan milik pengguna yang login
-            btnEdit.visibility = if (milikSendiri) View.VISIBLE else View.GONE
-            btnDelete.visibility = if (milikSendiri) View.VISIBLE else View.GONE
+            btnEdit.visibility = if (tampilkanAksi && milikSendiri) View.VISIBLE else View.GONE
+            btnDelete.visibility = if (tampilkanAksi && (milikSendiri || isAdmin)) View.VISIBLE else View.GONE
 
             root.setOnClickListener { onItemClick(data) }
             btnEdit.setOnClickListener { onEdit(data) }
@@ -64,7 +78,8 @@ class PertanyaanAdapter(
 
     override fun getItemCount(): Int = items.size
 
-    fun updatePertanyaan(newList: List<Pertanyaan>) {
+    fun updatePertanyaan(newList: List<Pertanyaan>, dataForum: DataForum) {
+        forum = dataForum
         items.clear()
         items.addAll(newList)
         notifyDataSetChanged()
@@ -82,6 +97,17 @@ class PertanyaanAdapter(
             context.getString(R.string.subject_eng) -> R.color.subj_eng_bg to R.color.subj_eng_fg
             context.getString(R.string.subject_history) -> R.color.subj_history_bg to R.color.subj_history_fg
             else -> R.color.subj_other_bg to R.color.subj_other_fg
+        }
+
+        fun gayaVote(tombol: MaterialButton, sudahDukung: Boolean) {
+            val context = tombol.context
+            val warna = if (sudahDukung) R.color.primary else R.color.text_secondary
+            val latar = if (sudahDukung) R.color.primary_container else R.color.surface
+            val garis = if (sudahDukung) R.color.primary else R.color.dashed
+            tombol.setTextColor(ContextCompat.getColor(context, warna))
+            tombol.iconTint = ContextCompat.getColorStateList(context, warna)
+            tombol.backgroundTintList = ContextCompat.getColorStateList(context, latar)
+            tombol.strokeColor = ContextCompat.getColorStateList(context, garis)
         }
 
         fun waktuRelatif(createdAt: String?): CharSequence {

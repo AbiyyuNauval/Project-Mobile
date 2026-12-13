@@ -1,6 +1,9 @@
 package com.example.abiyyu_3tia.Notifikasi
 
+import com.example.abiyyu_3tia.data.model.Pertanyaan
+
 data class NotifikasiModel(
+    val kunci: String,
     val section: String,
     val title: String,
     val body: String,
@@ -9,5 +12,5 @@ data class NotifikasiModel(
     val iconBg: Int,
     val iconColor: Int,
     val unread: Boolean,
-    val bukaProfil: Boolean
+    val pertanyaan: Pertanyaan
 )

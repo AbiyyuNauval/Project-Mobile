@@ -37,6 +37,14 @@ interface PertanyaanApiService {
     ): Response<Unit>
 
     @Headers("Content-Profile: mobile")
+    @PATCH("pertanyaan")
+    suspend fun setJawabanTerbaik(
+        @Header("apikey") apiKey: String,
+        @Query("id") idFilter: String,
+        @Body body: Map<String, Long>
+    ): Response<Unit>
+
+    @Headers("Content-Profile: mobile")
     @DELETE("pertanyaan")
     suspend fun deletePertanyaan(
         @Header("apikey") apiKey: String,

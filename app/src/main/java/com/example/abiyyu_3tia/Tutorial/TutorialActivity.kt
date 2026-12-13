@@ -1,5 +1,6 @@
 package com.example.abiyyu_3tia.Tutorial
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -7,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.viewpager2.widget.ViewPager2
+import com.example.abiyyu_3tia.LoginActivity
 import com.example.abiyyu_3tia.R
 import com.example.abiyyu_3tia.databinding.ActivityTutorialBinding
 
@@ -43,15 +45,30 @@ class TutorialActivity : AppCompatActivity() {
         binding.tutorialPager.registerOnPageChangeCallback(pageCallback)
         updateNavigation(binding.tutorialPager.currentItem)
 
-        binding.btnSkip.setOnClickListener { finish() }
+        binding.btnSkip.setOnClickListener { selesaiTutorial() }
         binding.btnNext.setOnClickListener {
             val page = binding.tutorialPager.currentItem
             if (page == fragmentsList.lastIndex) {
-                finish()
+                selesaiTutorial()
             } else {
                 binding.tutorialPager.setCurrentItem(page + 1, true)
             }
         }
+    }
+
+    private fun selesaiTutorial() {
+        if (intent.getBooleanExtra("DARI_PENGATURAN", false)) {
+            finish()
+            return
+        }
+
+        val appPref = getSharedPreferences("app_pref", MODE_PRIVATE)
+        val editor = appPref.edit()
+        editor.putBoolean("sudahLihatTutorial", true)
+        editor.apply()
+
+        startActivity(Intent(this, LoginActivity::class.java))
+        finish()
     }
 
     private fun updateNavigation(position: Int) {

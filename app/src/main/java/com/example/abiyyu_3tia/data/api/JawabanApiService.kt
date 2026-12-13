@@ -22,6 +22,14 @@ interface JawabanApiService {
         @Query("order") order: String = "id.asc"
     ): List<Jawaban>
 
+    @Headers("Accept-Profile: mobile")
+    @GET("jawaban")
+    suspend fun getSemuaJawaban(
+        @Header("apikey") apiKey: String,
+        @Query("select") columns: String = "id,pertanyaan_id,username,isi,created_at",
+        @Query("order") order: String = "id.desc"
+    ): List<Jawaban>
+
     @Headers("Content-Profile: mobile")
     @POST("jawaban")
     suspend fun addJawaban(

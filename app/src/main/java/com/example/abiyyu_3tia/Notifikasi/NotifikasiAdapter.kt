@@ -1,22 +1,19 @@
 package com.example.abiyyu_3tia.Notifikasi
 
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.core.content.ContextCompat
-import com.example.abiyyu_3tia.DetailActivity
 import com.example.abiyyu_3tia.R
 import com.example.abiyyu_3tia.databinding.ItemNotifikasiBinding
-import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class NotifikasiAdapter(
     context: Context,
-    private val notifikasiList: List<NotifikasiModel>
+    private val notifikasiList: List<NotifikasiModel>,
+    private val onKlik: (NotifikasiModel) -> Unit
 ) : ArrayAdapter<NotifikasiModel>(context, 0, notifikasiList) {
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
@@ -42,14 +39,7 @@ class NotifikasiAdapter(
             binding.viewUnread.visibility = View.VISIBLE
         }
 
-        binding.layoutRow.setOnClickListener {
-            if (data.bukaProfil) {
-                val bottomNav = (context as Activity).findViewById<BottomNavigationView>(R.id.bottom_nav_view)
-                bottomNav.selectedItemId = R.id.profil
-            } else {
-                context.startActivity(Intent(context, DetailActivity::class.java))
-            }
-        }
+        binding.layoutRow.setOnClickListener { onKlik(data) }
         return view
     }
 }

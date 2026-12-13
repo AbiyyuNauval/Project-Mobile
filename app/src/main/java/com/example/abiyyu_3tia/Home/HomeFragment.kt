@@ -19,12 +19,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.abiyyu_3tia.BuatPertanyaanActivity
 import com.example.abiyyu_3tia.DetailActivity
 import com.example.abiyyu_3tia.R
-import com.example.abiyyu_3tia.Tutorial.TutorialActivity
+import com.example.abiyyu_3tia.data.DataForum
 import com.example.abiyyu_3tia.data.api.RetrofitClient
+import com.example.abiyyu_3tia.data.model.DukunganRequest
 import com.example.abiyyu_3tia.data.model.Pertanyaan
 import com.example.abiyyu_3tia.databinding.FragmentHomeBinding
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
@@ -33,6 +36,7 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var adapter: PertanyaanAdapter
+    private var forum: DataForum? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -47,10 +51,13 @@ class HomeFragment : Fragment() {
 
         val sharedPref = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
         val username = sharedPref.getString("username", "Pengguna") ?: "Pengguna"
+        val nama = sharedPref.getString("nama", username) ?: username
+        val isAdmin = sharedPref.getString("role", "user") == "admin"
 
         (requireActivity() as AppCompatActivity).setSupportActionBar(binding.toolbar)
         (requireActivity() as AppCompatActivity).supportActionBar?.title = "TanyaBareng"
-        (requireActivity() as AppCompatActivity).supportActionBar?.subtitle = "Halo, $username"
+        (requireActivity() as AppCompatActivity).supportActionBar?.subtitle =
+            if (isAdmin) "Halo, $nama · Admin" else "Halo, $nama"
 
         requireActivity().addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -59,10 +66,6 @@ class HomeFragment : Fragment() {
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
-                    R.id.action_tutorial -> {
-                        startActivity(Intent(requireContext(), TutorialActivity::class.java))
-                        true
-                    }
                     R.id.action_notification -> {
                         pindahTab(R.id.notifikasi)
                         true
@@ -84,12 +87,25 @@ class HomeFragment : Fragment() {
 
         adapter = PertanyaanAdapter(
             currentUsername = username,
-            onItemClick = { pertanyaan -> bukaDetail(pertanyaan) },
+            isAdmin = isAdmin,
+            onItemClick = { pertanyaan -> DetailActivity.buka(requireContext(), pertanyaan) },
             onEdit = { pertanyaan -> openForm(pertanyaan) },
-            onDelete = { pertanyaan -> confirmDelete(pertanyaan) }
+            onDelete = { pertanyaan -> confirmDelete(pertanyaan) },
+            onVote = { pertanyaan -> ubahDukungan(pertanyaan, username) }
         )
         binding.rvPertanyaan.layoutManager = LinearLayoutManager(requireContext())
         binding.rvPertanyaan.adapter = adapter
+
+        binding.chipGroupSubject.setOnCheckedStateChangeListener { _, _ -> terapkanFilter() }
+
+        binding.tabFeed.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) = terapkanFilter()
+            override fun onTabUnselected(tab: TabLayout.Tab) {}
+            override fun onTabReselected(tab: TabLayout.Tab) {}
+        })
+
+        binding.edtSearch.isFocusable = false
+        binding.edtSearch.setOnClickListener { pindahTab(R.id.cari) }
     }
 
     // GET
@@ -101,13 +117,59 @@ class HomeFragment : Fragment() {
     private fun loadPertanyaan() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val hasil = RetrofitClient.pertanyaanService.getPertanyaan(RetrofitClient.API_KEY)
+                val hasil = DataForum.muat()
                 if (_binding == null) return@launch
-                adapter.updatePertanyaan(hasil)
-                binding.layoutEmpty.visibility = if (hasil.isEmpty()) View.VISIBLE else View.GONE
+                forum = hasil
+                terapkanFilter()
             } catch (e: Exception) {
                 if (_binding != null) {
                     Toast.makeText(requireContext(), "Gagal memuat pertanyaan", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun terapkanFilter() {
+        val data = forum ?: return
+
+        val chipId = binding.chipGroupSubject.checkedChipId
+        val mapel = binding.root.findViewById<Chip>(chipId)?.text?.toString() ?: ""
+        val semuaMapel = mapel == "" || mapel == getString(R.string.subject_all)
+        val hanyaBelumTerjawab = binding.tabFeed.selectedTabPosition == 1
+
+        val hasil = data.pertanyaan.filter { p ->
+            val cocokMapel = semuaMapel || p.mapel == mapel
+            val cocokTab = !hanyaBelumTerjawab || data.jumlahJawaban(p.id) == 0
+            cocokMapel && cocokTab
+        }
+
+        adapter.updatePertanyaan(hasil, data)
+        binding.layoutEmpty.visibility = if (hasil.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun ubahDukungan(pertanyaan: Pertanyaan, username: String) {
+        val data = forum ?: return
+        if (pertanyaan.username == username) {
+            Toast.makeText(requireContext(), "Tidak bisa vote pertanyaan sendiri", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val sudahDukung = data.sudahDukung(pertanyaan.id, username)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                if (sudahDukung) {
+                    RetrofitClient.dukunganService.hapusDukungan(
+                        RetrofitClient.API_KEY, "eq.${pertanyaan.id}", "eq.$username"
+                    )
+                } else {
+                    RetrofitClient.dukunganService.tambahDukungan(
+                        RetrofitClient.API_KEY, DukunganRequest(pertanyaan.id, username)
+                    )
+                }
+                if (_binding != null) loadPertanyaan()
+            } catch (e: Exception) {
+                if (_binding != null) {
+                    Toast.makeText(requireContext(), "Koneksi gagal", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -156,23 +218,6 @@ class HomeFragment : Fragment() {
     private fun pindahTab(menuId: Int) {
         val bottomNav = requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav_view)
         bottomNav.selectedItemId = menuId
-    }
-
-    private fun bukaDetail(data: Pertanyaan) {
-        val (warnaBg, warnaTeks) = PertanyaanAdapter.warnaMapel(requireContext(), data.mapel)
-        val intent = Intent(requireContext(), DetailActivity::class.java)
-        intent.putExtra("EXTRA_ID", data.id)
-        intent.putExtra("EXTRA_USER", data.username)
-        intent.putExtra("EXTRA_META", "${data.jenjang} · ${PertanyaanAdapter.waktuRelatif(data.createdAt)}")
-        intent.putExtra("EXTRA_SUBJECT", data.mapel)
-        intent.putExtra("EXTRA_SUBJECT_BG", warnaBg)
-        intent.putExtra("EXTRA_SUBJECT_COLOR", warnaTeks)
-        intent.putExtra("EXTRA_TITLE", data.judul)
-        intent.putExtra("EXTRA_DESC", data.isi)
-        intent.putExtra("EXTRA_VOTES", 0)
-        intent.putExtra("EXTRA_ANSWERS", 0)
-        intent.putExtra("EXTRA_FOTO", false)
-        startActivity(intent)
     }
 
     override fun onDestroyView() {
