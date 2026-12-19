@@ -3,6 +3,7 @@ package com.example.abiyyu_3tia
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.abiyyu_3tia.Home.PertanyaanAdapter
@@ -15,7 +16,10 @@ class JawabanAdapter(
     private val bisaPilihTerbaik: Boolean,
     private val onDelete: (Jawaban) -> Unit,
     private val onBukaLampiran: (Jawaban) -> Unit,
-    private val onPilihTerbaik: (Jawaban) -> Unit
+    private val onPilihTerbaik: (Jawaban) -> Unit,
+    private val onLaporkan: (Jawaban) -> Unit,
+    private val onEdit: (Jawaban) -> Unit,
+    private val onBatalTerbaik: (Jawaban) -> Unit
 ) : RecyclerView.Adapter<JawabanAdapter.JawabanViewHolder>() {
 
     private val items = mutableListOf<Jawaban>()
@@ -35,7 +39,7 @@ class JawabanAdapter(
         val jawaban = items[position]
 
         with(holder.binding) {
-            tvAvatar.text = jawaban.username.take(1).uppercase()
+            PertanyaanAdapter.aturAvatar(tvAvatar, jawaban.username)
             tvUser.text = jawaban.username
             tvMeta.text = PertanyaanAdapter.waktuRelatif(jawaban.createdAt)
             tvIsi.text = jawaban.isi
@@ -43,6 +47,15 @@ class JawabanAdapter(
             btnDelete.visibility =
                 if (jawaban.username == currentUsername || isAdmin) View.VISIBLE else View.GONE
             btnDelete.setOnClickListener { onDelete(jawaban) }
+
+            // Tombol bendera (Laporkan) hanya untuk jawaban milik orang lain
+            btnLaporkan.visibility =
+                if (jawaban.username != currentUsername) View.VISIBLE else View.GONE
+            btnLaporkan.setOnClickListener { onLaporkan(jawaban) }
+
+            // Tombol pensil (Edit) hanya untuk jawaban milik sendiri
+            btnEdit.visibility = if (jawaban.username == currentUsername) View.VISIBLE else View.GONE
+            btnEdit.setOnClickListener { onEdit(jawaban) }
 
             val adaLampiran = !jawaban.lampiranUrl.isNullOrBlank()
             val gambar = adaLampiran && jawaban.lampiranTipe?.startsWith("image/") == true
@@ -63,9 +76,19 @@ class JawabanAdapter(
 
             val terbaik = jawaban.id == terbaikId
             tvTerbaik.visibility = if (terbaik) View.VISIBLE else View.GONE
+            // Penanya bisa memilih jawaban terbaik, atau membatalkannya kalau sudah terpilih.
+            // Satu tombol yang sama, teks dan aksinya berganti sesuai keadaan.
             btnPilihTerbaik.visibility =
-                if (bisaPilihTerbaik && !terbaik && jawaban.username != currentUsername) View.VISIBLE else View.GONE
-            btnPilihTerbaik.setOnClickListener { onPilihTerbaik(jawaban) }
+                if (bisaPilihTerbaik && jawaban.username != currentUsername) View.VISIBLE else View.GONE
+            if (terbaik) {
+                btnPilihTerbaik.text = root.context.getString(R.string.btn_cancel_best)
+                btnPilihTerbaik.icon = null
+                btnPilihTerbaik.setOnClickListener { onBatalTerbaik(jawaban) }
+            } else {
+                btnPilihTerbaik.text = root.context.getString(R.string.btn_choose_best)
+                btnPilihTerbaik.icon = ContextCompat.getDrawable(root.context, R.drawable.ic_check_small)
+                btnPilihTerbaik.setOnClickListener { onPilihTerbaik(jawaban) }
+            }
 
             imgLampiran.setOnClickListener { onBukaLampiran(jawaban) }
             cardFile.setOnClickListener { onBukaLampiran(jawaban) }

@@ -18,9 +18,4 @@
         android:id="@+id/action_guide"
         android:title="@string/menu_guide"
         app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_clear"
-        android:title="@string/menu_clear_form"
-        app:showAsAction="never" />
 </menu>

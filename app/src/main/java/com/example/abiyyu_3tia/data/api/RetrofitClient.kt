@@ -29,6 +29,14 @@ object RetrofitClient {
         retrofit.create(DukunganApiService::class.java)
     }
 
+    val simpananService: SimpananApiService by lazy {
+        retrofit.create(SimpananApiService::class.java)
+    }
+
+    val laporanService: LaporanApiService by lazy {
+        retrofit.create(LaporanApiService::class.java)
+    }
+
     val penggunaService: PenggunaApiService by lazy {
         retrofit.create(PenggunaApiService::class.java)
     }

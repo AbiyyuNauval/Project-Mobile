@@ -8,6 +8,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Headers
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Query
 
@@ -42,5 +43,14 @@ interface JawabanApiService {
     suspend fun deleteJawaban(
         @Header("apikey") apiKey: String,
         @Query("id") idFilter: String
+    ): Response<Unit>
+
+    // Edit isi jawaban (hanya kolom yang dikirim yang berubah)
+    @Headers("Content-Profile: mobile")
+    @PATCH("jawaban")
+    suspend fun editJawaban(
+        @Header("apikey") apiKey: String,
+        @Query("id") idFilter: String,
+        @Body body: Map<String, String>
     ): Response<Unit>
 }

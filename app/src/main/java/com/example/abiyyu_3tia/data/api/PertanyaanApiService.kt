@@ -1,6 +1,7 @@
 package com.example.abiyyu_3tia.data.api
 
 import com.example.abiyyu_3tia.data.model.Pertanyaan
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -49,5 +50,16 @@ interface PertanyaanApiService {
     suspend fun deletePertanyaan(
         @Header("apikey") apiKey: String,
         @Query("id") idFilter: String
+    ): Response<Unit>
+
+    // Batalkan jawaban terbaik: kolom jawaban_terbaik_id dikosongkan (null).
+    // Pakai RequestBody karena Gson otomatis membuang nilai null dari Map,
+    // jadi {"jawaban_terbaik_id": null} harus ditulis manual.
+    @Headers("Content-Profile: mobile")
+    @PATCH("pertanyaan")
+    suspend fun hapusJawabanTerbaik(
+        @Header("apikey") apiKey: String,
+        @Query("id") idFilter: String,
+        @Body body: RequestBody
     ): Response<Unit>
 }

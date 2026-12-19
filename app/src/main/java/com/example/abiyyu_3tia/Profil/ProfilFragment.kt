@@ -21,6 +21,7 @@ import com.example.abiyyu_3tia.Home.PertanyaanAdapter
 import com.example.abiyyu_3tia.LoginActivity
 import com.example.abiyyu_3tia.R
 import com.example.abiyyu_3tia.Tutorial.TutorialActivity
+import com.example.abiyyu_3tia.Laporan.LaporanActivity
 import com.example.abiyyu_3tia.data.DataForum
 import com.example.abiyyu_3tia.data.api.RetrofitClient
 import com.example.abiyyu_3tia.data.model.AuthRequest
@@ -40,6 +41,7 @@ class ProfilFragment : Fragment() {
 
     private lateinit var adapter: PertanyaanAdapter
     private var forum: DataForum? = null
+    private var idDisimpan: Set<Long> = emptySet()
     private var username = ""
 
     override fun onCreateView(
@@ -64,12 +66,18 @@ class ProfilFragment : Fragment() {
         requireActivity().addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                 menuInflater.inflate(R.menu.profil_menu, menu)
+                // Menu Daftar Laporan hanya terlihat oleh Admin
+                menu.findItem(R.id.action_reports)?.isVisible = isAdmin
             }
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
                     R.id.action_edit_profile -> {
                         showEditProfil()
+                        true
+                    }
+                    R.id.action_reports -> {
+                        startActivity(Intent(requireContext(), LaporanActivity::class.java))
                         true
                     }
                     R.id.action_settings -> {
@@ -106,8 +114,13 @@ class ProfilFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val data = DataForum.muat()
+                // id pertanyaan yang disimpan (bookmark) oleh user ini
+                val simpanan = RetrofitClient.simpananService.getSimpanan(
+                    RetrofitClient.API_KEY, "eq.$username"
+                )
                 if (_binding == null) return@launch
                 forum = data
+                idDisimpan = simpanan.map { it.pertanyaanId }.toSet()
                 tampilkanStatistik()
                 tampilkanDaftar()
             } catch (e: Exception) {
@@ -178,13 +191,21 @@ class ProfilFragment : Fragment() {
 
         val hasil: List<Pertanyaan>
         val pesanKosong: String
-        if (binding.tabProfil.selectedTabPosition == 0) {
-            hasil = data.pertanyaan.filter { it.username == username }
-            pesanKosong = "Kamu belum membuat pertanyaan."
-        } else {
-            val idDijawab = data.jawaban.filter { it.username == username }.map { it.pertanyaanId }.toSet()
-            hasil = data.pertanyaan.filter { it.id in idDijawab }
-            pesanKosong = "Kamu belum menjawab pertanyaan."
+        when (binding.tabProfil.selectedTabPosition) {
+            0 -> {
+                hasil = data.pertanyaan.filter { it.username == username }
+                pesanKosong = "Kamu belum membuat pertanyaan."
+            }
+            1 -> {
+                val idDijawab = data.jawaban.filter { it.username == username }.map { it.pertanyaanId }.toSet()
+                hasil = data.pertanyaan.filter { it.id in idDijawab }
+                pesanKosong = "Kamu belum menjawab pertanyaan."
+            }
+            else -> {
+                // Tab "Disimpan": pertanyaan yang id-nya ada di tabel simpanan milik user ini
+                hasil = data.pertanyaan.filter { it.id in idDisimpan }
+                pesanKosong = "Belum ada pertanyaan yang kamu simpan."
+            }
         }
 
         adapter.updatePertanyaan(hasil, data)

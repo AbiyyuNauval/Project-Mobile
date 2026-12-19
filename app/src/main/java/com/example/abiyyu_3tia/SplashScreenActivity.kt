@@ -35,7 +35,14 @@ class SplashScreenActivity : AppCompatActivity() {
             val sudahLihatTutorial = appPref.getBoolean("sudahLihatTutorial", false)
 
             val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE)
-            val isLogin = sharedPref.getBoolean("isLogin", false)
+            var isLogin = sharedPref.getBoolean("isLogin", false)
+
+            // "Ingat saya" tidak dicentang saat login -> sesi lama dihapus, user harus login lagi
+            val ingatSaya = appPref.getBoolean("ingat_saya", true)
+            if (isLogin && !ingatSaya) {
+                sharedPref.edit().clear().apply()
+                isLogin = false
+            }
 
             val target = when {
                 !sudahLihatTutorial -> TutorialActivity::class.java

@@ -5,10 +5,10 @@ import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import com.google.android.material.button.MaterialButton
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.example.abiyyu_3tia.R
 import com.example.abiyyu_3tia.data.DataForum
 import com.example.abiyyu_3tia.data.model.Pertanyaan
@@ -45,7 +45,7 @@ class PertanyaanAdapter(
         val milikSendiri = data.username == currentUsername
 
         with(holder.binding) {
-            Glide.with(context).load(AVATAR_URL).into(imgAvatar)
+            aturAvatar(tvAvatar, data.username)
             tvUser.text = data.username
             tvMeta.text = "${data.jenjang} · ${waktuRelatif(data.createdAt)}"
             tvSubject.text = data.mapel
@@ -86,7 +86,25 @@ class PertanyaanAdapter(
     }
 
     companion object {
-        const val AVATAR_URL = "https://avatar.iran.liara.run/public/1"
+        // Pasangan warna (latar, huruf) untuk avatar. Memakai ulang warna mapel yang sudah ada.
+        private val WARNA_AVATAR = listOf(
+            R.color.subj_math_bg to R.color.subj_math_fg,
+            R.color.subj_physics_bg to R.color.subj_physics_fg,
+            R.color.subj_chem_bg to R.color.subj_chem_fg,
+            R.color.subj_bio_bg to R.color.subj_bio_fg,
+            R.color.subj_indo_bg to R.color.subj_indo_fg,
+            R.color.subj_eng_bg to R.color.subj_eng_fg
+        )
+
+        // Avatar = huruf pertama username + warna yang selalu sama untuk username yang sama.
+        // hashCode() mengubah teks jadi angka, floorMod memastikan hasilnya 0..5 (tidak negatif).
+        fun aturAvatar(avatar: TextView, username: String) {
+            val context = avatar.context
+            val (latar, huruf) = WARNA_AVATAR[Math.floorMod(username.hashCode(), WARNA_AVATAR.size)]
+            avatar.text = username.take(1).uppercase()
+            avatar.backgroundTintList = ContextCompat.getColorStateList(context, latar)
+            avatar.setTextColor(ContextCompat.getColor(context, huruf))
+        }
 
         fun warnaMapel(context: Context, mapel: String): Pair<Int, Int> = when (mapel) {
             context.getString(R.string.subject_math) -> R.color.subj_math_bg to R.color.subj_math_fg

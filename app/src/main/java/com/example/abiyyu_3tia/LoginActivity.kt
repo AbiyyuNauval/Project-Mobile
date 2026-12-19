@@ -30,9 +30,15 @@ class LoginActivity : AppCompatActivity() {
             insets
         }
 
+        // Ingat saya: isi otomatis email/username yang terakhir dipakai
+        val appPref = getSharedPreferences("app_pref", MODE_PRIVATE)
+        binding.checkBox.isChecked = appPref.getBoolean("ingat_saya", true)
+        binding.edtUsername.setText(appPref.getString("login_terakhir", ""))
+
         binding.btnLogin.setOnClickListener { prosesLogin() }
 
         binding.btnLoginGoogle.setOnClickListener {
+            simpanPilihanIngat("")
             lifecycleScope.launch { AkunHelper.masukGoogle(this@LoginActivity) }
         }
 
@@ -87,6 +93,7 @@ class LoginActivity : AppCompatActivity() {
                     return@launch
                 }
 
+                simpanPilihanIngat(masukan)
                 AkunHelper.lanjutSetelahLogin(this@LoginActivity, sesi, "email", "")
             } catch (e: Exception) {
                 tampilkanGagal("Koneksi gagal, periksa internet")
@@ -94,6 +101,21 @@ class LoginActivity : AppCompatActivity() {
                 binding.btnLogin.isEnabled = true
             }
         }
+    }
+
+    // Disimpan di "app_pref" (bukan "user_pref") supaya tidak ikut terhapus saat logout.
+    // Dicentang   -> tetap login saat aplikasi dibuka lagi + email/username diingat.
+    // Tidak dicentang -> saat aplikasi dibuka lagi, SplashScreen mengarahkan ke Login.
+    private fun simpanPilihanIngat(masukan: String) {
+        val ingat = binding.checkBox.isChecked
+        val editor = getSharedPreferences("app_pref", MODE_PRIVATE).edit()
+        editor.putBoolean("ingat_saya", ingat)
+        if (ingat && masukan.isNotEmpty()) {
+            editor.putString("login_terakhir", masukan)
+        } else if (!ingat) {
+            editor.remove("login_terakhir")
+        }
+        editor.apply()
     }
 
     private fun tampilkanGagal(pesan: String) {

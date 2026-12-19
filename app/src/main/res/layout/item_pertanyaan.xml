@@ -21,16 +21,16 @@
             android:layout_height="wrap_content"
             android:padding="16dp">
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/imgAvatar"
+            <TextView
+                android:id="@+id/tvAvatar"
+                style="@style/TanyaBareng.Avatar"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
-                android:background="@color/primary_container"
                 android:contentDescription="@string/cd_avatar"
-                android:scaleType="centerCrop"
+                android:textSize="14sp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.TanyaBareng.Circle" />
+                tools:text="R" />
 
             <TextView
                 android:id="@+id/tvUser"
@@ -43,8 +43,8 @@
                 android:textStyle="bold"
                 app:layout_constraintBottom_toTopOf="@id/tvMeta"
                 app:layout_constraintEnd_toStartOf="@id/tvSubject"
-                app:layout_constraintStart_toEndOf="@id/imgAvatar"
-                app:layout_constraintTop_toTopOf="@id/imgAvatar"
+                app:layout_constraintStart_toEndOf="@id/tvAvatar"
+                app:layout_constraintTop_toTopOf="@id/tvAvatar"
                 app:layout_constraintVertical_chainStyle="packed"
                 tools:text="rina_a" />
 
@@ -54,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
-                app:layout_constraintBottom_toBottomOf="@id/imgAvatar"
+                app:layout_constraintBottom_toBottomOf="@id/tvAvatar"
                 app:layout_constraintEnd_toEndOf="@id/tvUser"
                 app:layout_constraintStart_toStartOf="@id/tvUser"
                 app:layout_constraintTop_toBottomOf="@id/tvUser"
@@ -69,9 +69,9 @@
                 android:paddingVertical="4dp"
                 android:textSize="11sp"
                 android:textStyle="bold"
-                app:layout_constraintBottom_toBottomOf="@id/imgAvatar"
+                app:layout_constraintBottom_toBottomOf="@id/tvAvatar"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/imgAvatar"
+                app:layout_constraintTop_toTopOf="@id/tvAvatar"
                 tools:backgroundTint="@color/subj_math_bg"
                 tools:text="Matematika"
                 tools:textColor="@color/subj_math_fg" />
@@ -87,7 +87,7 @@
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/imgAvatar"
+                app:layout_constraintTop_toBottomOf="@id/tvAvatar"
                 tools:text="Bagaimana cara mencari turunan dari f(x) = 3x² + 2x − 5?" />
 
             <TextView

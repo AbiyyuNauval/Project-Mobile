@@ -111,6 +111,7 @@
     <string name="sheet_camera">Ambil dari Kamera</string>
     <string name="sheet_gallery">Pilih dari Galeri</string>
     <string name="menu_bookmark">Simpan pertanyaan</string>
+    <string name="menu_unbookmark">Hapus dari Disimpan</string>
     <string name="menu_share">Bagikan</string>
     <string name="menu_report">Laporkan</string>
 
@@ -163,6 +164,7 @@
     <string name="badge_streak">Aktif 7 Hari</string>
     <string name="tab_my_questions">Pertanyaan Saya</string>
     <string name="tab_my_answers">Jawaban Saya</string>
+    <string name="tab_saved">Disimpan</string>
     <string name="menu_edit_profile">Edit Profil</string>
     <string name="menu_settings">Pengaturan</string>
 
@@ -225,4 +227,25 @@
     <string name="hint_code">Contoh: 123456</string>
     <string name="btn_save_password">Simpan Kata Sandi</string>
     <string name="label_best_short">Terbaik</string>
+    <string name="btn_remove_photo">Hapus Foto</string>
+    <string name="cd_question_photo">Foto soal</string>
+    <string name="menu_reports">Daftar Laporan</string>
+    <string name="label_report_reason">Kenapa pertanyaan ini dilaporkan?</string>
+    <string name="label_report_reason_answer">Kenapa jawaban ini dilaporkan?</string>
+    <string name="report_spam">Spam / iklan</string>
+    <string name="report_rude">Kata-kata kasar / tidak sopan</string>
+    <string name="report_off_topic">Bukan pertanyaan pelajaran</string>
+    <string name="report_other">Lainnya</string>
+    <string name="error_report_reason">Pilih salah satu alasan</string>
+    <string name="hint_report_note">Keterangan tambahan (opsional, wajib untuk Lainnya)</string>
+    <string name="tab_report_new">Baru</string>
+    <string name="tab_report_done">Selesai</string>
+    <string name="btn_report_open">Lihat</string>
+    <string name="btn_report_delete">Hapus Pertanyaan</string>
+    <string name="btn_report_done">Selesai</string>
+    <string name="cd_report_answer">Laporkan jawaban</string>
+    <string name="btn_reset_form">Reset</string>
+    <string name="btn_cancel_best">Batalkan Terbaik</string>
+    <string name="cd_edit_answer">Edit jawaban</string>
+    <string name="note_edit_answer">Yang bisa diedit hanya teks. Lampiran tetap sama.</string>
 </resources>

@@ -184,6 +184,7 @@ class HomeFragment : Fragment() {
             intent.putExtra("jenjang", pertanyaan.jenjang)
             intent.putExtra("judul", pertanyaan.judul)
             intent.putExtra("isi", pertanyaan.isi)
+            intent.putExtra("foto", pertanyaan.fotoUrl)
         }
         startActivity(intent)
     }

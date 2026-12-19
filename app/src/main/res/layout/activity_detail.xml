@@ -62,16 +62,16 @@
                     android:layout_height="wrap_content"
                     android:padding="16dp">
 
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:id="@+id/imgAvatar"
+                    <TextView
+                        android:id="@+id/tvAvatar"
+                        style="@style/TanyaBareng.Avatar"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@color/primary_container"
                         android:contentDescription="@string/cd_avatar"
-                        android:scaleType="centerCrop"
+                        android:textSize="16sp"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
-                        app:shapeAppearanceOverlay="@style/ShapeAppearance.TanyaBareng.Circle" />
+                        tools:text="R" />
 
                     <TextView
                         android:id="@+id/tvUser"
@@ -85,8 +85,8 @@
                         android:textStyle="bold"
                         app:layout_constraintBottom_toTopOf="@id/tvMeta"
                         app:layout_constraintEnd_toStartOf="@id/tvSubject"
-                        app:layout_constraintStart_toEndOf="@id/imgAvatar"
-                        app:layout_constraintTop_toTopOf="@id/imgAvatar"
+                        app:layout_constraintStart_toEndOf="@id/tvAvatar"
+                        app:layout_constraintTop_toTopOf="@id/tvAvatar"
                         app:layout_constraintVertical_chainStyle="packed" />
 
                     <TextView
@@ -96,7 +96,7 @@
                         android:text="@string/detail_q_meta"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
-                        app:layout_constraintBottom_toBottomOf="@id/imgAvatar"
+                        app:layout_constraintBottom_toBottomOf="@id/tvAvatar"
                         app:layout_constraintEnd_toEndOf="@id/tvUser"
                         app:layout_constraintStart_toStartOf="@id/tvUser"
                         app:layout_constraintTop_toBottomOf="@id/tvUser" />
@@ -113,9 +113,9 @@
                         android:textColor="@color/subj_math_fg"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        app:layout_constraintBottom_toBottomOf="@id/imgAvatar"
+                        app:layout_constraintBottom_toBottomOf="@id/tvAvatar"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="@id/imgAvatar" />
+                        app:layout_constraintTop_toTopOf="@id/tvAvatar" />
 
                     <TextView
                         android:id="@+id/tvQuestionTitle"
@@ -129,7 +129,7 @@
                         android:textStyle="bold"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/imgAvatar" />
+                        app:layout_constraintTop_toBottomOf="@id/tvAvatar" />
 
                     <TextView
                         android:id="@+id/tvQuestionBody"
@@ -144,61 +144,19 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/tvQuestionTitle" />
 
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/layoutQuestionPhoto"
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/imgFotoSoal"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="220dp"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_photo_paper"
-                        android:paddingHorizontal="18dp"
-                        android:paddingVertical="16dp"
+                        android:background="@color/surface_variant"
+                        android:contentDescription="@string/cd_question_photo"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/tvQuestionBody">
-
-                        <TextView
-                            android:id="@+id/tvPhotoLabel"
-                            style="@style/TanyaBareng.PhotoLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/label_question_photo"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <TextView
-                            android:id="@+id/tvHand1"
-                            style="@style/TanyaBareng.Handwriting"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:text="@string/hand_question_1"
-                            app:layout_constraintEnd_toStartOf="@id/tvPhotoLabel"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <TextView
-                            android:id="@+id/tvHand2"
-                            style="@style/TanyaBareng.Handwriting"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/hand_question_2"
-                            android:textSize="21sp"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@id/tvHand1" />
-
-                        <TextView
-                            android:id="@+id/tvHand3"
-                            style="@style/TanyaBareng.Handwriting"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/hand_question_3"
-                            android:textColor="@color/ink_red"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@id/tvHand2" />
-                    </androidx.constraintlayout.widget.ConstraintLayout>
+                        app:layout_constraintTop_toBottomOf="@id/tvQuestionBody"
+                        app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Medium" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnVoteQuestion"
@@ -209,7 +167,7 @@
                         android:paddingHorizontal="14dp"
                         android:text="12"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/layoutQuestionPhoto" />
+                        app:layout_constraintTop_toBottomOf="@id/imgFotoSoal" />
 
                     <TextView
                         android:id="@+id/tvViews"
